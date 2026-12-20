@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Management — CampusCare Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/campuscare.css" />
+</head>
+<body>
+  <div id="ccAppRoot">
+    <h1 class="h4 fw-bold mb-3">Campus Content &amp; Services Management</h1>
+    <div class="row g-4">
+      <div class="col-lg-6"><div class="cc-card p-3">
+        <h6 class="fw-bold mb-2">Publish Announcement</h6>
+        <form id="annForm" class="d-flex flex-column gap-2">
+          <input id="aTitle" class="form-control cc-input" placeholder="Announcement title" required />
+          <textarea id="aBody" class="form-control cc-input" rows="2" placeholder="Notice content..." required></textarea>
+          <div class="d-flex gap-2">
+            <select id="aCat" class="form-select cc-select"><option>COLLEGE</option><option>DEPARTMENT</option><option>EXAM</option><option>PLACEMENT</option><option>IMPORTANT</option></select>
+            <div class="form-check align-self-center ms-2"><input type="checkbox" id="aPin" class="form-check-input" /><label class="form-check-label small" for="aPin">Pin</label></div>
+          </div>
+          <button class="btn-cc-primary" type="submit">Publish Notice</button>
+        </form>
+      </div></div>
+
+      <div class="col-lg-6"><div class="cc-card p-3">
+        <h6 class="fw-bold mb-2">Create Campus Event</h6>
+        <form id="evForm" class="d-flex flex-column gap-2">
+          <input id="eTitle" class="form-control cc-input" placeholder="Event title" required />
+          <div class="row g-2">
+            <div class="col-6"><select id="eType" class="form-select cc-select"><option>EVENT</option><option>EXAM</option><option>DEADLINE</option><option>WORKSHOP</option><option>HOLIDAY</option><option>CLUB</option></select></div>
+            <div class="col-6"><input id="eLoc" class="form-control cc-input" placeholder="Location" /></div>
+          </div>
+          <input type="date" id="eDate" class="form-control cc-input" required />
+          <button class="btn-cc-primary" type="submit">Create Event</button>
+        </form>
+      </div></div>
+
+      <div class="col-lg-6"><div class="cc-card p-3">
+        <h6 class="fw-bold mb-2">Add Learning Resource</h6>
+        <form id="resForm" class="d-flex flex-column gap-2">
+          <input id="rTitle" class="form-control cc-input" placeholder="Resource title" required />
+          <input id="rUrl" type="url" class="form-control cc-input" placeholder="https://... link to PDF or material" required />
+          <select id="rType" class="form-select cc-select"><option>STUDY_MATERIAL</option><option>NOTES</option><option>PDF</option><option>ASSIGNMENT_DOC</option><option>LINK</option></select>
+          <button class="btn-cc-navy" type="submit">Add Resource</button>
+        </form>
+      </div></div>
+
+      <div class="col-lg-6"><div class="cc-card p-3">
+        <h6 class="fw-bold mb-2">Add Student Service Charge / Balance</h6>
+        <form id="balForm" class="d-flex flex-column gap-2">
+          <select id="bStu" class="form-select cc-select"></select>
+          <input id="bTitle" class="form-control cc-input" placeholder="e.g., Replacement ID Card" required />
+          <div class="row g-2"><div class="col-6"><input id="bAmt" type="number" step="0.01" class="form-control cc-input" placeholder="Amount (INR)" required /></div><div class="col-6"><input id="bDue" type="date" class="form-control cc-input" /></div></div>
+          <button class="btn-cc-navy" type="submit">Create Balance Record</button>
+        </form>
+      </div></div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../components/app-shell.js"></script>
+  <script>
+    (async () => {
+      const user = await CCShell.mount({ active: 'content', title: 'Campus Management', allowedRoles: ['ROLE_ADMIN'] });
+      if (!user) return;
+      const students = await CCAPI.get('/admin/users?role=ROLE_STUDENT');
+      document.getElementById('bStu').innerHTML = students.map(s => `<option value="${s.id}">${CCUI.escapeHtml(s.fullName)} (${CCUI.escapeHtml(s.registerNumber || s.email)})</option>`).join('');
+
+      document.getElementById('annForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        await CCAPI.post('/campus/announcements', { title: document.getElementById('aTitle').value, body: document.getElementById('aBody').value, category: document.getElementById('aCat').value, isPinned: document.getElementById('aPin').checked });
+        e.target.reset(); CCUI.toast('Announcement published.', 'success');
+      });
+      document.getElementById('evForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        await CCAPI.post('/campus/events', { title: document.getElementById('eTitle').value, eventType: document.getElementById('eType').value, location: document.getElementById('eLoc').value, startAt: document.getElementById('eDate').value });
+        e.target.reset(); CCUI.toast('Event created.', 'success');
+      });
+      document.getElementById('resForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        await CCAPI.post('/campus/resources', { title: document.getElementById('rTitle').value, externalUrl: document.getElementById('rUrl').value, resourceType: document.getElementById('rType').value });
+        e.target.reset(); CCUI.toast('Resource published.', 'success');
+      });
+      document.getElementById('balForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        await CCAPI.post('/campus/balances', { studentUserId: Number(document.getElementById('bStu').value), title: document.getElementById('bTitle').value, amount: Number(document.getElementById('bAmt').value), dueDate: document.getElementById('bDue').value || null, status: 'PENDING' });
+        e.target.reset(); CCUI.toast('Service balance added.', 'success');
+      });
+    })();
+  </script>
+</body>
+</html>

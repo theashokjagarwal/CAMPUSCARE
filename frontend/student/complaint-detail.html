@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complaint Details — CampusCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/campuscare.css" />
+</head>
+<body>
+  <div id="ccAppRoot"><div id="detailRoot" class="text-muted small py-4">Loading complaint details...</div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../components/app-shell.js"></script>
+  <script>
+    const id = new URLSearchParams(window.location.search).get('id');
+    async function load() {
+      const c = await CCAPI.get('/complaints/' + id);
+      const canReply = c.status === 'AWAITING_STUDENT_RESPONSE';
+      const canReopen = ['RESOLVED', 'CLOSED'].includes(c.status);
+      const canFeedback = ['RESOLVED', 'CLOSED'].includes(c.status);
+
+      document.getElementById('detailRoot').innerHTML = `
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <a href="complaints.html" class="small text-muted">← Back to My Complaints</a>
+            <h1 class="h4 fw-bold mb-0 mt-1">${CCUI.escapeHtml(c.complaintCode)} — ${CCUI.escapeHtml(c.title)}</h1>
+          </div>
+          <div class="d-flex gap-2">${CCUI.priorityBadge(c.priority)} ${CCUI.statusBadge(c.status)} ${c.isEscalated ? '<span class="cc-badge prio-urgent">Escalated</span>' : ''}</div>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="cc-card p-4 mb-3">
+              <h6 class="fw-bold mb-2">Description</h6>
+              <p class="small text-secondary mb-3">${CCUI.escapeHtml(c.description)}</p>
+              <div class="row g-2 small border-top pt-3">
+                <div class="col-sm-4"><span class="text-muted d-block">Category</span><strong>${CCUI.escapeHtml(c.categoryName)}</strong></div>
+                <div class="col-sm-4"><span class="text-muted d-block">Department</span><strong>${CCUI.escapeHtml(c.departmentName || 'Pending Assignment')}</strong></div>
+                <div class="col-sm-4"><span class="text-muted d-block">Assigned Faculty</span><strong>${CCUI.escapeHtml(c.assignedTeacherName || 'Not Assigned')}</strong></div>
+                <div class="col-sm-4"><span class="text-muted d-block">Submitted</span><strong>${CCUI.formatDateTime(c.createdAt)}</strong></div>
+                <div class="col-sm-4"><span class="text-muted d-block">SLA Target</span><strong>${CCUI.formatDate(c.dueAt)}</strong></div>
+                <div class="col-sm-4"><span class="text-muted d-block">Anonymous</span><strong>${c.isAnonymous ? 'Yes (Protected)' : 'No'}</strong></div>
+              </div>
+              ${c.attachments?.length ? `<div class="border-top pt-3 mt-3"><div class="small fw-bold mb-2">Attachments</div><div class="d-flex flex-wrap gap-2">${c.attachments.map(a => `<button class="btn-cc-secondary py-1 px-2 small" data-dl="${a.id}" data-fn="${CCUI.escapeHtml(a.originalFilename)}"><i data-lucide="paperclip"></i>${CCUI.escapeHtml(a.originalFilename)}</button>`).join('')}</div></div>` : ''}
+            </div>
+
+            <div class="cc-card p-4">
+              <h6 class="fw-bold mb-3">Status History Timeline</h6>
+              <div class="cc-timeline">
+                ${(c.history || []).map(h => `
+                  <div class="cc-timeline-item">
+                    <span class="cc-timeline-dot ${h.actionType === 'ESCALATION' ? 'escalation' : ''}"></span>
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="small fw-bold">${CCUI.escapeHtml(h.newStatus.replace(/_/g, ' '))}</span>
+                      <span class="small text-muted">${CCUI.formatDateTime(h.createdAt)}</span>
+                    </div>
+                    <div class="small text-secondary">${CCUI.escapeHtml(h.comment || '')}</div>
+                    <div class="text-muted" style="font-size:0.72rem;">By ${CCUI.escapeHtml(h.changedByName)}</div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            ${canReply ? `<div class="cc-card p-3 mb-3 border-warning">
+              <h6 class="fw-bold mb-2 text-warning">Action Needed: Respond</h6>
+              <form id="replyForm"><textarea id="replyTxt" class="form-control cc-input mb-2" rows="3" placeholder="Provide the requested information..." required></textarea><button class="btn-cc-primary w-100" type="submit">Send Response</button></form>
+            </div>` : ''}
+
+            ${canFeedback ? `<div class="cc-card p-3 mb-3">
+              <h6 class="fw-bold mb-2">Rate Resolution</h6>
+              ${c.feedback ? `<div class="small text-success fw-semibold mb-1">Rated ${c.feedback.rating} / 5 stars</div><div class="small text-muted">${CCUI.escapeHtml(c.feedback.comment || '')}</div>` : `
+              <form id="fbForm">
+                <select id="fbRate" class="form-select cc-select mb-2"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Satisfactory</option><option value="2">2 — Needs Improvement</option><option value="1">1 — Poor</option></select>
+                <textarea id="fbTxt" class="form-control cc-input mb-2" rows="2" placeholder="Optional feedback comment"></textarea>
+                <button class="btn-cc-primary w-100" type="submit">Submit Feedback &amp; Close</button>
+              </form>`}
+            </div>` : ''}
+
+            ${canReopen ? `<div class="cc-card p-3">
+              <h6 class="fw-bold mb-2">Issue Not Resolved?</h6>
+              <form id="reopenForm"><textarea id="reopenReason" class="form-control cc-input mb-2" rows="2" placeholder="Explain why this needs to be reopened..." required></textarea><button class="btn-cc-secondary w-100" type="submit">Reopen Complaint</button></form>
+            </div>` : ''}
+          </div>
+        </div>`;
+
+      CCUI.refreshIcons();
+      document.querySelectorAll('[data-dl]').forEach(btn => btn.addEventListener('click', () => CCAPI.download('/complaints/attachments/' + btn.dataset.dl, btn.dataset.fn)));
+      document.getElementById('replyForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await CCAPI.patch('/complaints/' + id + '/status', { status: 'IN_PROGRESS', comment: document.getElementById('replyTxt').value });
+        CCUI.toast('Response sent.', 'success'); load();
+      });
+      document.getElementById('fbForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await CCAPI.post('/complaints/' + id + '/feedback', { rating: Number(document.getElementById('fbRate').value), comment: document.getElementById('fbTxt').value });
+        CCUI.toast('Feedback submitted. Thank you!', 'success'); load();
+      });
+      document.getElementById('reopenForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await CCAPI.post('/complaints/' + id + '/reopen', { reason: document.getElementById('reopenReason').value });
+        CCUI.toast('Complaint reopened.', 'info'); load();
+      });
+    }
+
+    (async () => {
+      const user = await CCShell.mount({ active: 'my-complaints', title: 'Complaint Details', allowedRoles: ['ROLE_STUDENT'] });
+      if (!user || !id) return;
+      load().catch(e => { document.getElementById('detailRoot').innerHTML = `<div class="alert alert-danger">${CCUI.escapeHtml(e.message)}</div>`; });
+    })();
+  </script>
+</body>
+</html>

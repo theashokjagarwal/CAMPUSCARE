@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Management — CampusCare Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/campuscare.css" />
+</head>
+<body>
+  <div id="ccAppRoot">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div><h1 class="h4 fw-bold mb-0">User Management</h1><div class="small text-muted">Manage students, teachers, roles &amp; account status.</div></div>
+      <button class="btn-cc-primary" data-bs-toggle="modal" data-bs-target="#addUserModal"><i data-lucide="user-plus"></i><span>Add User</span></button>
+    </div>
+
+    <div class="cc-card p-3 mb-3 d-flex gap-2 flex-wrap">
+      <select id="roleFilter" class="form-select cc-select" style="width:auto;"><option value="">All Roles</option><option value="ROLE_STUDENT">Students</option><option value="ROLE_TEACHER">Teachers</option><option value="ROLE_ADMIN">Admins</option></select>
+      <input id="qInput" class="form-control cc-input" style="max-width:280px;" placeholder="Search name or email..." />
+    </div>
+
+    <div class="cc-card">
+      <div class="table-responsive"><table class="table cc-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>ID</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="addUserModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+    <div class="modal-header"><h6 class="modal-title fw-bold">Add Student / Teacher / Admin</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form id="addUserForm"><div class="modal-body row g-2">
+      <div class="col-12"><label class="cc-label">Full Name</label><input id="uName" class="form-control cc-input" required /></div>
+      <div class="col-12"><label class="cc-label">Email</label><input type="email" id="uEmail" class="form-control cc-input" required /></div>
+      <div class="col-6"><label class="cc-label">Temporary Password</label><input type="password" id="uPass" class="form-control cc-input" minlength="8" required /></div>
+      <div class="col-6"><label class="cc-label">Role</label><select id="uRole" class="form-select cc-select"><option value="ROLE_STUDENT">Student</option><option value="ROLE_TEACHER">Teacher</option><option value="ROLE_ADMIN">Admin</option></select></div>
+      <div class="col-6"><label class="cc-label">Department</label><select id="uDept" class="form-select cc-select"></select></div>
+      <div class="col-6"><label class="cc-label">Reg No / Emp ID</label><input id="uCode" class="form-control cc-input" placeholder="BCA2026099 / EMP-109" /></div>
+    </div><div class="modal-footer border-0"><button type="button" class="btn-cc-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn-cc-primary">Create User</button></div></form>
+  </div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../components/app-shell.js"></script>
+  <script>
+    let allUsers = [];
+    async function refresh() {
+      allUsers = await CCAPI.get('/admin/users');
+      draw();
+    }
+    function draw() {
+      const r = document.getElementById('roleFilter').value;
+      const q = document.getElementById('qInput').value.toLowerCase();
+      const rows = allUsers.filter(u => (!r || u.role === r) && (!q || (u.fullName + ' ' + u.email).toLowerCase().includes(q)));
+      document.getElementById('rows').innerHTML = rows.map(u => `
+        <tr>
+          <td class="fw-semibold">${CCUI.escapeHtml(u.fullName)}</td>
+          <td class="small">${CCUI.escapeHtml(u.email)}</td>
+          <td><span class="cc-badge badge-assigned">${CCUI.escapeHtml(u.role.replace('ROLE_',''))}</span></td>
+          <td class="small">${CCUI.escapeHtml(u.departmentName || '—')}</td>
+          <td class="small">${CCUI.escapeHtml(u.registerNumber || u.employeeId || '—')}</td>
+          <td><span class="cc-badge ${u.isActive ? 'badge-resolved' : 'badge-rejected'}">${u.isActive ? 'Active' : 'Inactive'}</span></td>
+          <td><button class="btn-cc-secondary py-1 px-2 small" data-toggle-u="${u.id}" data-active="${u.isActive}" data-name="${CCUI.escapeHtml(u.fullName)}">${u.isActive ? 'Deactivate' : 'Activate'}</button></td>
+        </tr>`).join('');
+      document.querySelectorAll('[data-toggle-u]').forEach(btn => btn.addEventListener('click', async () => {
+        const next = btn.dataset.active !== 'true';
+        await CCAPI.put('/admin/users/' + btn.dataset.toggleU, { fullName: btn.dataset.name, isActive: next });
+        CCUI.toast(`User ${next ? 'activated' : 'deactivated'}.`, 'success');
+        refresh();
+      }));
+    }
+    (async () => {
+      const user = await CCShell.mount({ active: 'users', title: 'User Management', allowedRoles: ['ROLE_ADMIN'] });
+      if (!user) return;
+      const depts = await CCAPI.get('/admin/departments');
+      document.getElementById('uDept').innerHTML = depts.map(d => `<option value="${d.id}">${CCUI.escapeHtml(d.name)}</option>`).join('');
+      refresh();
+      document.getElementById('roleFilter').addEventListener('change', draw);
+      document.getElementById('qInput').addEventListener('input', draw);
+      document.getElementById('addUserForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const role = document.getElementById('uRole').value;
+        const code = document.getElementById('uCode').value.trim();
+        await CCAPI.post('/admin/users', {
+          fullName: document.getElementById('uName').value,
+          email: document.getElementById('uEmail').value,
+          password: document.getElementById('uPass').value,
+          role, departmentId: Number(document.getElementById('uDept').value) || null,
+          registerNumber: role === 'ROLE_STUDENT' ? code : null,
+          employeeId: role === 'ROLE_TEACHER' ? code : null
+        });
+        bootstrap.Modal.getInstance(document.getElementById('addUserModal')).hide();
+        e.target.reset();
+        CCUI.toast('User created.', 'success');
+        refresh();
+      });
+    })();
+  </script>
+</body>
+</html>

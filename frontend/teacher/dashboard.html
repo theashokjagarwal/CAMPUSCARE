@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faculty Dashboard — CampusCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/campuscare.css" />
+  <link rel="stylesheet" href="../css/widgets.css" />
+</head>
+<body>
+  <div id="ccAppRoot">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div><h1 class="h4 fw-bold mb-0" id="facWelcome">Faculty Dashboard</h1><div class="small text-muted" id="facSub">Assigned grievances, deadlines &amp; campus updates</div></div>
+      <a href="complaints.html?scope=assigned" class="btn-cc-primary"><i data-lucide="clipboard-list"></i><span>Assigned Complaints</span></a>
+    </div>
+
+    <div class="row g-3 mb-4" id="facKpis"></div>
+
+    <div class="cc-widget-grid">
+      <div class="w-span-8">
+        <div class="cc-widget-card">
+          <div class="cc-card-header"><h2 class="h6 fw-bold mb-0">Assigned Complaints &amp; Deadlines</h2><a href="complaints.html?scope=assigned" class="small fw-semibold">View All →</a></div>
+          <div class="table-responsive"><table class="table cc-table"><thead><tr><th>Ticket</th><th>Title</th><th>Student</th><th>Priority</th><th>Status</th><th>Due</th><th></th></tr></thead><tbody id="facCompRows"></tbody></table></div>
+        </div>
+      </div>
+      <div class="w-span-4">
+        <div class="cc-widget-card">
+          <div class="cc-card-header"><h2 class="h6 fw-bold mb-0">Upcoming Events</h2><a href="portal.html?view=calendar" class="small fw-semibold">Calendar →</a></div>
+          <div class="cc-widget-body" id="facEvents"></div>
+        </div>
+      </div>
+      <div class="w-span-4">
+        <div class="cc-widget-card">
+          <div class="cc-card-header"><h2 class="h6 fw-bold mb-0">Department Announcements</h2><a href="portal.html?view=announcements" class="small fw-semibold">All →</a></div>
+          <div class="cc-widget-body" id="facAnns"></div>
+        </div>
+      </div>
+      <div class="w-span-4">
+        <div class="cc-widget-card">
+          <div class="cc-card-header"><h2 class="h6 fw-bold mb-0">Tasks &amp; Reminders</h2><a href="portal.html?view=tasks" class="small fw-semibold">Manage →</a></div>
+          <div class="cc-widget-body" id="facTasks"></div>
+        </div>
+      </div>
+      <div class="w-span-4">
+        <div class="cc-widget-card">
+          <div class="cc-card-header"><h2 class="h6 fw-bold mb-0">Recent Activity</h2><a href="portal.html?view=activity" class="small fw-semibold">Feed →</a></div>
+          <div class="cc-widget-body" id="facAct"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../components/app-shell.js"></script>
+  <script>
+    (async () => {
+      const user = await CCShell.mount({ active: 'dashboard', title: 'Faculty Dashboard', allowedRoles: ['ROLE_TEACHER', 'ROLE_ADMIN'] });
+      if (!user) return;
+      CCUI.setLoading(true, 'Loading faculty portal...');
+      try {
+        const d = await CCAPI.get('/dashboard/teacher');
+        document.getElementById('facWelcome').textContent = 'Welcome, ' + d.profile.fullName;
+        document.getElementById('facSub').textContent = `${d.profile.designation || 'Faculty'} · ${d.profile.departmentName || ''}`;
+        const s = d.stats;
+        document.getElementById('facKpis').innerHTML = [
+          ['Assigned', s.totalAssigned, 'clipboard-list', 'cc-icon-navy'],
+          ['Pending', s.pending, 'hourglass', 'cc-icon-amber'],
+          ['In Progress', s.inProgress, 'loader', 'cc-icon-teal'],
+          ['Resolved', s.resolved, 'check-circle-2', 'cc-icon-green']
+        ].map(([l, v, ic, cls]) => `<div class="col-6 col-xl-3"><div class="cc-kpi-card"><div><div class="cc-kpi-label">${l}</div><div class="cc-kpi-value">${v}</div><div class="cc-kpi-meta">${l === 'Pending' && s.overdue ? s.overdue + ' overdue' : 'Live count'}</div></div><div class="cc-icon-box ${cls}"><i data-lucide="${ic}"></i></div></div></div>`).join('');
+
+        document.getElementById('facCompRows').innerHTML = (d.assignedComplaints || []).map(c => `
+          <tr>
+            <td style="white-space:nowrap;"><strong>${CCUI.escapeHtml(c.complaintCode)}</strong></td>
+            <td class="small fw-semibold">${CCUI.escapeHtml(c.title)}</td>
+            <td class="small">${CCUI.escapeHtml(c.studentName)}</td>
+            <td>${CCUI.priorityBadge(c.priority)}</td>
+            <td>${CCUI.statusBadge(c.status)}</td>
+            <td class="small text-muted">${CCUI.formatDate(c.dueAt)}</td>
+            <td><a href="complaint-detail.html?id=${c.id}" class="btn-cc-secondary py-1 px-2 small">Manage</a></td>
+          </tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-4">No complaints assigned yet.</td></tr>';
+
+        document.getElementById('facEvents').innerHTML = (d.events || []).map(e => `<div class="cc-mini-item"><div><div class="small fw-semibold">${CCUI.escapeHtml(e.title)}</div><div class="text-muted" style="font-size:0.72rem;">${CCUI.formatDate(e.startAt)}</div></div><span class="cc-badge badge-assigned">${CCUI.escapeHtml(e.eventType)}</span></div>`).join('') || '<div class="small text-muted">No upcoming events.</div>';
+        document.getElementById('facAnns').innerHTML = (d.announcements || []).map(a => `<div class="cc-mini-item"><div><div class="small fw-semibold">${CCUI.escapeHtml(a.title)}</div><div class="text-muted" style="font-size:0.72rem;">${CCUI.escapeHtml(a.category)}</div></div></div>`).join('') || '<div class="small text-muted">No announcements.</div>';
+        document.getElementById('facTasks').innerHTML = (d.tasks || []).map(t => `<div class="cc-mini-item"><div class="small fw-semibold ${t.isCompleted ? 'text-decoration-line-through text-muted' : ''}">${CCUI.escapeHtml(t.title)}</div>${CCUI.priorityBadge(t.priority)}</div>`).join('') || '<div class="small text-muted">No tasks yet.</div>';
+        document.getElementById('facAct').innerHTML = (d.activity || []).map(a => `<div class="cc-mini-item"><div><div class="small fw-semibold">${CCUI.escapeHtml(a.title)}</div><div class="text-muted" style="font-size:0.72rem;">${CCUI.formatDateTime(a.time)}</div></div></div>`).join('') || '<div class="small text-muted">No recent activity.</div>';
+        CCUI.refreshIcons();
+      } finally { CCUI.setLoading(false); }
+    })();
+  </script>
+</body>
+</html>

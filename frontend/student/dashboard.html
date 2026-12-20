@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard — CampusCare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/campuscare.css" />
+  <link rel="stylesheet" href="../css/widgets.css" />
+</head>
+<body>
+  <div id="ccAppRoot">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h1 class="h4 fw-bold mb-0" id="welcomeText">Student Dashboard</h1>
+        <div class="small text-muted" id="welcomeSub">Your centralized campus portal & grievance tracker.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn-cc-secondary" id="customizeBtn" type="button"><i data-lucide="sliders-horizontal"></i><span>Customize Widgets</span></button>
+        <a href="submit-complaint.html" class="btn-cc-primary"><i data-lucide="file-plus-2"></i><span>Submit Complaint</span></a>
+      </div>
+    </div>
+
+    <!-- Rounded Category Tabs (Pathify-inspired) -->
+    <div class="cc-tabs" id="catTabs">
+      <button class="cc-tab active" data-cat="all">All Widgets</button>
+      <button class="cc-tab" data-cat="academics">Academics</button>
+      <button class="cc-tab" data-cat="complaints">Complaints</button>
+      <button class="cc-tab" data-cat="events">Events & Notices</button>
+      <button class="cc-tab" data-cat="support">Services & Support</button>
+    </div>
+
+    <div class="cc-widget-grid" id="widgetGrid"></div>
+  </div>
+
+  <!-- Customize Widgets Modal -->
+  <div class="modal fade" id="customizeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+        <div class="modal-header">
+          <h6 class="modal-title fw-bold mb-0">Customize &amp; Reorder Dashboard Widgets</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="customizeList"></div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn-cc-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn-cc-primary" id="savePrefsBtn">Save Layout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../components/app-shell.js"></script>
+  <script>
+    const WIDGET_META = {
+      overview:      { title: 'Academic Overview',           cat: 'academics',  span: 'w-span-6' },
+      complaints:    { title: 'My Complaints',               cat: 'complaints', span: 'w-span-6' },
+      academics:     { title: 'My Academics',                cat: 'academics',  span: 'w-span-4' },
+      tasks:         { title: 'My Tasks',                    cat: 'academics',  span: 'w-span-4' },
+      announcements: { title: 'Announcements',               cat: 'events',     span: 'w-span-4' },
+      events:        { title: 'Events & Calendar',           cat: 'events',     span: 'w-span-4' },
+      resources:     { title: 'Resources',                   cat: 'academics',  span: 'w-span-4' },
+      messages:      { title: 'Messages & Notifications',    cat: 'events',     span: 'w-span-4' },
+      directory:     { title: 'Directory',                   cat: 'support',    span: 'w-span-4' },
+      support:       { title: 'Campus Support',              cat: 'support',    span: 'w-span-4' },
+      profile:       { title: 'Academic Profile',            cat: 'academics',  span: 'w-span-4' },
+      balances:      { title: 'Student Services & Balances', cat: 'support',    span: 'w-span-12' }
+    };
+
+    let dashData = null;
+    let order = Object.keys(WIDGET_META);
+    let hidden = [];
+    let activeCat = 'all';
+    let statusChart = null;
+
+    function buildWidgetHtml(key, d) {
+      const p = d.profile || {};
+      const cs = d.complaintStats || {};
+      const enrs = d.academics?.enrollments || [];
+      switch (key) {
+        case 'overview':
+          return widgetCard(key, 'Academic Overview', 'graduation-cap', 'portal.html?view=profile', 'Open Profile', `
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="cc-avatar" style="width:52px;height:52px;font-size:1.1rem;">${CCUI.escapeHtml(CCUI.initials(p.fullName))}</div>
+              <div>
+                <div class="fw-bold">${CCUI.escapeHtml(p.fullName)}</div>
+                <div class="small text-muted">${CCUI.escapeHtml(p.registerNumber || '—')} · ${CCUI.escapeHtml(p.courseName || p.departmentName || 'CampusCare')}</div>
+                <div class="small text-muted">${CCUI.escapeHtml(p.semester || '—')} · AY ${CCUI.escapeHtml(p.academicYear || '2026-2027')}</div>
+              </div>
+            </div>
+            <div class="row g-2 text-center">
+              <div class="col-4"><div class="p-2 rounded-3 bg-light"><div class="fw-bold">${p.attendancePercentage ? p.attendancePercentage + '%' : '—'}</div><div class="text-muted" style="font-size:0.7rem;">Attendance</div></div></div>
+              <div class="col-4"><div class="p-2 rounded-3 bg-light"><div class="fw-bold">${enrs.length}</div><div class="text-muted" style="font-size:0.7rem;">Subjects</div></div></div>
+              <div class="col-4"><div class="p-2 rounded-3 bg-light"><div class="fw-bold">${p.graduationYear || '—'}</div><div class="text-muted" style="font-size:0.7rem;">Grad Year</div></div></div>
+            </div>`);
+
+        case 'complaints':
+          return widgetCard(key, 'My Complaints', 'folder-kanban', 'complaints.html', 'View All', `
+            <div class="row g-2 mb-3 align-items-center">
+              <div class="col-7">
+                <div class="row g-2 text-center">
+                  <div class="col-6"><div class="p-2 rounded-3 border"><div class="fw-bold">${cs.total || 0}</div><div class="text-muted" style="font-size:0.7rem;">Total</div></div></div>
+                  <div class="col-6"><div class="p-2 rounded-3 border"><div class="fw-bold text-warning">${cs.pending || 0}</div><div class="text-muted" style="font-size:0.7rem;">Pending</div></div></div>
+                  <div class="col-6"><div class="p-2 rounded-3 border"><div class="fw-bold" style="color:var(--cc-teal);">${cs.inProgress || 0}</div><div class="text-muted" style="font-size:0.7rem;">In Progress</div></div></div>
+                  <div class="col-6"><div class="p-2 rounded-3 border"><div class="fw-bold text-success">${cs.resolved || 0}</div><div class="text-muted" style="font-size:0.7rem;">Resolved</div></div></div>
+                </div>
+              </div>
+              <div class="col-5 text-center" style="max-height:115px;"><canvas id="stuStatusChart"></canvas></div>
+            </div>
+            ${(d.recentComplaints || []).slice(0, 2).map(c => `<div class="cc-mini-item"><a href="complaint-detail.html?id=${c.id}" class="small fw-semibold text-dark text-truncate">${CCUI.escapeHtml(c.complaintCode)} · ${CCUI.escapeHtml(c.title)}</a>${CCUI.statusBadge(c.status)}</div>`).join('') || '<div class="small text-muted">No complaints submitted yet.</div>'}`);
+
+        case 'academics':
+          return widgetCard(key, 'My Academics', 'book-open', 'portal.html?view=academics', 'View All',
+            enrs.slice(0, 4).map(e => `<div class="cc-mini-item"><div><div class="small fw-semibold">${CCUI.escapeHtml(e.subject.code)} · ${CCUI.escapeHtml(e.subject.name)}</div><div class="text-muted" style="font-size:0.72rem;">${CCUI.escapeHtml(e.subject.facultyProfile?.user?.fullName || 'Faculty')}</div></div><span class="small fw-bold">${Number(e.progressPercentage || 0).toFixed(0)}%</span></div>`).join('') || '<div class="small text-muted">No enrolled subjects yet.</div>');
+
+        case 'tasks':
+          return widgetCard(key, 'My Tasks', 'check-square', 'portal.html?view=tasks', 'Manage',
+            (d.tasks || []).slice(0, 4).map(t => `<div class="cc-mini-item"><div><div class="small fw-semibold ${t.isCompleted ? 'text-decoration-line-through text-muted' : ''}">${CCUI.escapeHtml(t.title)}</div><div class="text-muted" style="font-size:0.72rem;">Due ${CCUI.formatDate(t.dueDate)}</div></div>${CCUI.priorityBadge(t.priority)}</div>`).join('') || '<div class="small text-muted">No pending tasks.</div>');
+
+        case 'announcements':
+          return widgetCard(key, 'Announcements', 'megaphone', 'portal.html?view=announcements', 'View All',
+            (d.announcements || []).slice(0, 3).map(a => `<div class="cc-mini-item"><div><div class="small fw-semibold">${CCUI.escapeHtml(a.title)}</div><div class="text-muted" style="font-size:0.72rem;">${CCUI.escapeHtml(a.category)} · ${CCUI.formatDate(a.publishedAt)}</div></div></div>`).join('') || '<div class="small text-muted">No notices posted.</div>');
+
+        case 'events':
+          return widgetCard(key, 'Events & Calendar', 'calendar', 'portal.html?view=calendar', 'Open Calendar',
+            (d.events || []).slice(0, 4).map(e => `<div class="cc-mini-item"><div><div class="small fw-semibold">${CCUI.escapeHtml(e.title)}</div><div class="text-muted" style="font-size:0.72rem;">${CCUI.formatDate(e.startAt)} · ${CCUI.escapeHtml(e.location || '')}</div></div><span class="cc-badge badge-assigned">${CCUI.escapeHtml(e.eventType)}</span></div>`).join('') || '<div class="small text-muted">No upcoming events.</div>');
+
+        case 'resources':
+          return widgetCard(key, 'Resources', 'folder-open', 'portal.html?view=resources', 'Browse',
+            (d.resources || []).slice(0, 4).map(r => `<div class="cc-mini-item"><div class="small fw-semibold text-truncate">${CCUI.escapeHtml(r.title)}</div><span class="cc-badge badge-submitted">${CCUI.escapeHtml(r.resourceType.replace(/_/g, ' '))}</span></div>`).join('') || '<div class="small text-muted">No resources available.</div>');
+
+        case 'messages':
+          return widgetCard(key, 'Messages & Notifications', 'bell', 'portal.html?view=notifications', 'Open Inbox',
+            (d.notifications || []).slice(0, 4).map(n => `<div class="cc-mini-item"><div><div class="small fw-semibold">${CCUI.escapeHtml(n.title)}</div><div class="text-muted" style="font-size:0.72rem;">${CCUI.escapeHtml(n.message)}</div></div>${!n.isRead ? '<span class="cc-badge badge-assigned">New</span>' : ''}</div>`).join('') || '<div class="small text-muted">All caught up!</div>');
+
+        case 'directory':
+          return widgetCard(key, 'Directory', 'contact-2', 'portal.html?view=directory', 'Search All',
+            (d.directory || []).slice(0, 4).map(dir => `<div class="cc-mini-item"><div><div class="small fw-semibold">${CCUI.escapeHtml(dir.fullName)}</div><div class="text-muted" style="font-size:0.72rem;">${CCUI.escapeHtml(dir.departmentName)}</div></div></div>`).join(''));
+
+        case 'support':
+          return widgetCard(key, 'Campus Support', 'life-buoy', 'portal.html?view=support', 'Get Help', `
+            <div class="d-flex flex-wrap gap-2">
+              <a href="submit-complaint.html" class="cc-badge badge-assigned py-2 px-3">IT Support</a>
+              <a href="submit-complaint.html" class="cc-badge badge-assigned py-2 px-3">Library</a>
+              <a href="submit-complaint.html" class="cc-badge badge-assigned py-2 px-3">Hostel</a>
+              <a href="submit-complaint.html" class="cc-badge badge-assigned py-2 px-3">Facilities</a>
+              <a href="submit-complaint.html" class="cc-badge prio-urgent py-2 px-3">Harassment Help</a>
+            </div>`);
+
+        case 'profile':
+          const complete = [p.fullName, p.email, p.phone, p.registerNumber, p.departmentName, p.semester].filter(Boolean).length;
+          const pct = Math.round((complete / 6) * 100);
+          return widgetCard(key, 'Academic Profile', 'user-circle', 'portal.html?view=profile', 'Manage', `
+            <div class="small mb-1 d-flex justify-content-between"><span>Profile completion</span><strong>${pct}%</strong></div>
+            <div class="cc-progress mb-3"><div style="width:${pct}%"></div></div>
+            <div class="small text-muted">Dept: <strong class="text-dark">${CCUI.escapeHtml(p.departmentName || '—')}</strong></div>
+            <div class="small text-muted">Semester: <strong class="text-dark">${CCUI.escapeHtml(p.semester || '—')}</strong></div>`);
+
+        case 'balances':
+          const bals = d.balances || [];
+          return widgetCard(key, 'Student Services & Balances', 'wallet', 'portal.html?view=support', 'Support',
+            bals.length ? `<div class="table-responsive"><table class="table cc-table"><thead><tr><th>Reference</th><th>Service</th><th>Due Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+              ${bals.map(b => `<tr><td class="small">${CCUI.escapeHtml(b.referenceNo || '—')}</td><td><strong>${CCUI.escapeHtml(b.title)}</strong><div class="small text-muted">${CCUI.escapeHtml(b.description || '')}</div></td><td>${CCUI.formatDate(b.dueDate)}</td><td class="fw-bold">${CCUI.escapeHtml(b.currency)} ${b.amount}</td><td><span class="cc-badge ${b.status === 'PAID' ? 'badge-resolved' : 'badge-in_progress'}">${CCUI.escapeHtml(b.status)}</span></td></tr>`).join('')}
+            </tbody></table></div>` : '<div class="small text-muted">No service charges configured for your account.</div>');
+      }
+      return '';
+    }
+
+    function widgetCard(key, title, icon, href, actionText, body) {
+      return `
+        <div class="${WIDGET_META[key].span}">
+          <div class="cc-widget-card">
+            <div class="cc-card-header">
+              <div class="d-flex align-items-center gap-2">
+                <i data-lucide="${icon}" style="color:var(--cc-teal);"></i>
+                <h2 class="h6 fw-bold mb-0">${CCUI.escapeHtml(title)}</h2>
+              </div>
+              <a href="${href}" class="small fw-semibold">${CCUI.escapeHtml(actionText)} →</a>
+            </div>
+            <div class="cc-widget-body">${body}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderGrid() {
+      const visible = order.filter(k => WIDGET_META[k] && !hidden.includes(k) && (activeCat === 'all' || WIDGET_META[k].cat === activeCat));
+      document.getElementById('widgetGrid').innerHTML = visible.map(k => buildWidgetHtml(k, dashData)).join('') || '<div class="w-span-12 cc-card cc-empty-state">All widgets in this category are hidden. Click Customize Widgets to enable them.</div>';
+      CCUI.refreshIcons();
+
+      const canvas = document.getElementById('stuStatusChart');
+      if (canvas && window.Chart) {
+        if (statusChart) statusChart.destroy();
+        const cs = dashData.complaintStats || {};
+        statusChart = new Chart(canvas, {
+          type: 'doughnut',
+          data: {
+            labels: ['Pending', 'In Progress', 'Resolved'],
+            datasets: [{ data: [cs.pending || 0, cs.inProgress || 0, cs.resolved || 0], backgroundColor: ['#D97706', '#4C91A5', '#15803D'], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '68%' }
+        });
+      }
+    }
+
+    function renderCustomizer() {
+      document.getElementById('customizeList').innerHTML = order.filter(k => WIDGET_META[k]).map((k, i) => `
+        <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+          <div class="form-check mb-0">
+            <input type="checkbox" class="form-check-input" id="cw_${k}" ${!hidden.includes(k) ? 'checked' : ''} data-wk="${k}" />
+            <label class="form-check-label small fw-semibold" for="cw_${k}">${WIDGET_META[k].title}</label>
+          </div>
+          <div class="d-flex gap-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-dn="${i}" ${i === order.length - 1 ? 'disabled' : ''}>↓</button>
+          </div>
+        </div>`).join('');
+      document.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.up); [order[i-1], order[i]] = [order[i], order[i-1]]; renderCustomizer();
+      }));
+      document.querySelectorAll('[data-dn]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.dn); [order[i+1], order[i]] = [order[i], order[i+1]]; renderCustomizer();
+      }));
+    }
+
+    (async () => {
+      const user = await CCShell.mount({ active: 'dashboard', title: 'Student Dashboard', allowedRoles: ['ROLE_STUDENT'] });
+      if (!user) return;
+      CCUI.setLoading(true, 'Loading dashboard...');
+      try {
+        dashData = await CCAPI.get('/dashboard/student');
+        document.getElementById('welcomeText').textContent = 'Welcome back, ' + dashData.profile.fullName;
+        document.getElementById('welcomeSub').textContent = `${dashData.profile.courseName || dashData.profile.departmentName || 'Student Portal'} · ${dashData.profile.semester || ''}`;
+        try {
+          const parsedOrder = JSON.parse(dashData.preferences?.widgetOrder || '[]');
+          if (Array.isArray(parsedOrder) && parsedOrder.length) order = [...new Set([...parsedOrder, ...Object.keys(WIDGET_META)])];
+          hidden = JSON.parse(dashData.preferences?.hiddenWidgets || '[]');
+        } catch {}
+        renderGrid();
+      } catch (err) {
+        CCUI.toast(err.message, 'danger');
+      } finally {
+        CCUI.setLoading(false);
+      }
+
+      document.querySelectorAll('#catTabs .cc-tab').forEach(tab => tab.addEventListener('click', () => {
+        document.querySelectorAll('#catTabs .cc-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeCat = tab.dataset.cat;
+        renderGrid();
+      }));
+
+      document.getElementById('customizeBtn').addEventListener('click', () => {
+        renderCustomizer();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('customizeModal')).show();
+      });
+
+      document.getElementById('savePrefsBtn').addEventListener('click', async () => {
+        hidden = Array.from(document.querySelectorAll('#customizeList [data-wk]')).filter(cb => !cb.checked).map(cb => cb.dataset.wk);
+        await CCAPI.put('/campus/preferences', { widgetOrder: JSON.stringify(order), hiddenWidgets: JSON.stringify(hidden) });
+        bootstrap.Modal.getInstance(document.getElementById('customizeModal')).hide();
+        renderGrid();
+        CCUI.toast('Dashboard layout saved to MySQL!', 'success');
+      });
+    })();
+  </script>
+</body>
+</html>

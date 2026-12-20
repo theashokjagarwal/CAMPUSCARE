@@ -1,0 +1,112 @@
+/* ============================================================================
+ * CampusCare — Interactive Dashboard Widget & Calendar Styles
+ * File: frontend/css/widgets.css
+ * ============================================================================ */
+
+.cc-widget-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.w-span-4  { grid-column: span 4; }
+.w-span-6  { grid-column: span 6; }
+.w-span-8  { grid-column: span 8; }
+.w-span-12 { grid-column: span 12; }
+
+.cc-widget-card {
+  background: #fff;
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius);
+  box-shadow: var(--cc-shadow-xs);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: box-shadow 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.cc-widget-card:hover {
+  box-shadow: var(--cc-shadow-sm);
+  border-color: var(--cc-teal-border);
+}
+
+.cc-widget-body {
+  padding: 1.05rem 1.2rem;
+  flex: 1;
+}
+
+.cc-mini-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #F1F4F9;
+}
+.cc-mini-item:first-child { padding-top: 0; }
+.cc-mini-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+.cc-progress {
+  height: 7px;
+  border-radius: 999px;
+  background: #E8EEF5;
+  overflow: hidden;
+}
+.cc-progress > div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cc-navy), var(--cc-teal));
+}
+
+.cc-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.cc-cal-head {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cc-text-muted);
+  text-transform: uppercase;
+  padding-bottom: 4px;
+}
+.cc-cal-cell {
+  min-height: 74px;
+  border: 1px solid var(--cc-border);
+  border-radius: 10px;
+  padding: 6px;
+  background: #fff;
+  font-size: 0.78rem;
+}
+.cc-cal-cell.muted { background: var(--cc-surface-muted); color: #94a3b8; }
+.cc-cal-cell.today { border-color: var(--cc-teal); background: var(--cc-teal-soft); }
+.cc-cal-pill {
+  display: block;
+  margin-top: 3px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--cc-navy);
+  color: #fff;
+  font-size: 0.64rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-smart-hint {
+  background: var(--cc-teal-soft);
+  border: 1px solid var(--cc-teal-border);
+  border-radius: var(--cc-radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.83rem;
+}
+
+@media (max-width: 1199.98px) {
+  .w-span-4 { grid-column: span 6; }
+  .w-span-8 { grid-column: span 12; }
+}
+@media (max-width: 767.98px) {
+  .w-span-4, .w-span-6, .w-span-8 { grid-column: span 12; }
+  .cc-cal-cell { min-height: 54px; }
+}

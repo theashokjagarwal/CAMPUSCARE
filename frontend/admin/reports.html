@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics & Reports — CampusCare Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/campuscare.css" />
+</head>
+<body>
+  <div id="ccAppRoot">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div><h1 class="h4 fw-bold mb-0">Analytics &amp; Reports</h1><div class="small text-muted">Export real-time MySQL grievance data as CSV or formatted PDF.</div></div>
+      <div class="d-flex gap-2">
+        <button class="btn-cc-secondary" id="dlCsvBtn"><i data-lucide="file-spreadsheet"></i><span>Export CSV</span></button>
+        <button class="btn-cc-primary" id="dlPdfBtn"><i data-lucide="file-text"></i><span>Export PDF</span></button>
+      </div>
+    </div>
+    <div class="row g-3 mb-4" id="repStats"></div>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="cc-card p-3"><h6 class="fw-bold mb-2">Department-Wise Breakdown</h6><div id="deptTbl"></div></div></div>
+      <div class="col-md-6"><div class="cc-card p-3"><h6 class="fw-bold mb-2">Category-Wise Breakdown</h6><div id="catTbl"></div></div></div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../components/app-shell.js"></script>
+  <script>
+    (async () => {
+      const user = await CCShell.mount({ active: 'reports', title: 'Analytics & Reports', allowedRoles: ['ROLE_ADMIN'] });
+      if (!user) return;
+      const d = await CCAPI.get('/admin/analytics');
+      document.getElementById('repStats').innerHTML = [
+        ['Total Complaints', d.totalComplaints],
+        ['Avg Resolution Time', (d.avgResolutionHours || 0) + ' hrs'],
+        ['Student Satisfaction', (d.satisfactionRate || 0) + '%'],
+        ['Avg Rating', (d.avgRating || 0) + ' / 5']
+      ].map(([l, v]) => `<div class="col-6 col-lg-3"><div class="cc-kpi-card"><div><div class="cc-kpi-label">${l}</div><div class="cc-kpi-value">${v}</div></div></div></div>`).join('');
+
+      const miniTable = (obj) => `<table class="table cc-table"><tbody>${Object.entries(obj || {}).map(([k, v]) => `<tr><td>${CCUI.escapeHtml(k)}</td><td class="text-end fw-bold">${v}</td></tr>`).join('') || '<tr><td class="text-muted">No data</td></tr>'}</tbody></table>`;
+      document.getElementById('deptTbl').innerHTML = miniTable(d.byDepartment);
+      document.getElementById('catTbl').innerHTML = miniTable(d.byCategory);
+
+      document.getElementById('dlCsvBtn').addEventListener('click', () => CCAPI.download('/admin/reports/csv', 'campuscare-report.csv'));
+      document.getElementById('dlPdfBtn').addEventListener('click', () => CCAPI.download('/admin/reports/pdf', 'campuscare-report.pdf'));
+    })();
+  </script>
+</body>
+</html>

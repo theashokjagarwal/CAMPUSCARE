@@ -1,0 +1,11 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CampusCare logo">
+  <defs>
+    <linearGradient id="ccGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="11" fill="url(#ccGrad)"/>
+  <path d="M20 8.5L30 12.6V19.7C30 25.4 25.8 30.1 20 31.8C14.2 30.1 10 25.4 10 19.7V12.6L20 8.5Z" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M15.8 20.3L18.7 23.2L24.7 16.9" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

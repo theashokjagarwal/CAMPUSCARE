@@ -1,0 +1,30 @@
+# Build & Maven outputs
+backend/target/
+*.class
+*.jar
+*.war
+
+# Runtime uploads (user-submitted files must never be committed)
+backend/uploads/
+uploads/
+
+# Secrets & local environment overrides
+.env
+.env.*
+application-local.properties
+application-prod.properties
+
+# Archives
+*.zip
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS files
+.DS_Store
+Thumbs.db

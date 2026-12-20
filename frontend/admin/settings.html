@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Settings — CampusCare Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/campuscare.css" />
+</head>
+<body>
+  <div id="ccAppRoot">
+    <h1 class="h4 fw-bold mb-3">System Configuration</h1>
+    <div class="cc-card p-3" id="settingsBox"></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../components/app-shell.js"></script>
+  <script>
+    (async () => {
+      const user = await CCShell.mount({ active: 'settings', title: 'System Settings', allowedRoles: ['ROLE_ADMIN'] });
+      if (!user) return;
+      const list = await CCAPI.get('/admin/settings');
+      document.getElementById('settingsBox').innerHTML = list.map(s => `
+        <div class="row g-2 align-items-center py-2 border-bottom">
+          <div class="col-md-5"><div class="fw-semibold small">${CCUI.escapeHtml(s.settingKey)}</div><div class="text-muted" style="font-size:0.74rem;">${CCUI.escapeHtml(s.description || '')}</div></div>
+          <div class="col-md-5"><input class="form-control cc-input" value="${CCUI.escapeHtml(s.settingValue)}" id="sv_${CCUI.escapeHtml(s.settingKey)}" /></div>
+          <div class="col-md-2"><button class="btn-cc-primary w-100" data-save="${CCUI.escapeHtml(s.settingKey)}">Save</button></div>
+        </div>`).join('');
+      document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', async () => {
+        const key = btn.dataset.save;
+        const val = document.getElementById('sv_' + key).value;
+        await CCAPI.put('/admin/settings/' + encodeURIComponent(key), { settingValue: val });
+        CCUI.toast(`Saved ${key}.`, 'success');
+      }));
+    })();
+  </script>
+</body>
+</html>
