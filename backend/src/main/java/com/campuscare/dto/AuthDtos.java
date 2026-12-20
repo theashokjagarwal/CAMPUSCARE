@@ -23,6 +23,17 @@ public final class AuthDtos {
             String phone
     ) {}
 
+    public record RegisterTeacherRequest(
+            @NotBlank @Size(min = 3, max = 120) String fullName,
+            @NotBlank @Email String email,
+            @NotBlank @Size(min = 8, max = 100) String password,
+            @NotBlank @Size(min = 3, max = 40) String employeeId,
+            String designation,
+            Long departmentId,
+            String phone,
+            @NotBlank String inviteCode
+    ) {}
+
     public record ProfileUpdateRequest(
             @NotBlank @Size(min = 3, max = 120) String fullName,
             String phone,

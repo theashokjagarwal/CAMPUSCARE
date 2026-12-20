@@ -32,6 +32,7 @@ public class AuthService {
     private final FacultyProfileRepository facultyProfileRepo;
     private final AuditService auditService;
     private final String allowedDomain;
+    private final String facultyInviteCode;
 
     public AuthService(
             AuthenticationManager authManager,
@@ -44,7 +45,8 @@ public class AuthService {
             StudentProfileRepository studentProfileRepo,
             FacultyProfileRepository facultyProfileRepo,
             AuditService auditService,
-            @Value("${campuscare.allowed-email-domain:campuscare.edu}") String allowedDomain) {
+            @Value("${campuscare.allowed-email-domain:campuscare.edu}") String allowedDomain,
+            @Value("${campuscare.faculty.invite-code:FACULTY2026}") String facultyInviteCode) {
         this.authManager = authManager;
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
@@ -56,6 +58,7 @@ public class AuthService {
         this.facultyProfileRepo = facultyProfileRepo;
         this.auditService = auditService;
         this.allowedDomain = allowedDomain.toLowerCase();
+        this.facultyInviteCode = facultyInviteCode;
     }
 
     @Transactional
@@ -113,6 +116,48 @@ public class AuthService {
         studentProfileRepo.save(sp);
 
         auditService.log(user, "STUDENT_REGISTER", "USER", user.getId(), "New student account registered.");
+        String token = jwtService.generateToken(new UserPrincipal(user));
+        return new AuthResponse(token, toSummaryDto(user));
+    }
+
+    @Transactional
+    public AuthResponse registerTeacher(RegisterTeacherRequest req) {
+        if (!facultyInviteCode.equals(req.inviteCode().trim())) {
+            throw new BadRequestException("Invalid faculty access code. Contact the administrator.");
+        }
+        String email = req.email().trim().toLowerCase();
+        if (!email.endsWith("@" + allowedDomain)) {
+            throw new BadRequestException("Teacher registration requires a valid @" + allowedDomain + " email address.");
+        }
+        if (userRepo.existsByEmailIgnoreCase(email)) {
+            throw new BadRequestException("An account with this email already exists.");
+        }
+        if (facultyProfileRepo.existsByEmployeeIdIgnoreCase(req.employeeId().trim())) {
+            throw new BadRequestException("This employee ID is already registered.");
+        }
+
+        Role teacherRole = roleRepo.findByName("ROLE_TEACHER")
+                .orElseThrow(() -> new ResourceNotFoundException("ROLE_TEACHER missing in database."));
+
+        User user = new User();
+        user.setFullName(req.fullName().trim());
+        user.setEmail(email);
+        user.setPasswordHash(passwordEncoder.encode(req.password()));
+        user.setRole(teacherRole);
+        user.setPhone(req.phone());
+        user.setIsActive(true);
+        if (req.departmentId() != null) {
+            user.setDepartment(deptRepo.findById(req.departmentId()).orElse(null));
+        }
+        user = userRepo.save(user);
+
+        FacultyProfile fp = new FacultyProfile();
+        fp.setUser(user);
+        fp.setEmployeeId(req.employeeId().trim().toUpperCase());
+        fp.setDesignation(req.designation() != null && !req.designation().isBlank() ? req.designation().trim() : "Assistant Professor");
+        facultyProfileRepo.save(fp);
+
+        auditService.log(user, "TEACHER_REGISTER", "USER", user.getId(), "New faculty account registered with invite code.");
         String token = jwtService.generateToken(new UserPrincipal(user));
         return new AuthResponse(token, toSummaryDto(user));
     }

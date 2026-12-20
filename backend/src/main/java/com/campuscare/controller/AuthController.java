@@ -48,6 +48,11 @@ public class AuthController {
         return ResponseEntity.ok(authService.registerStudent(req));
     }
 
+    @PostMapping("/api/auth/register-teacher")
+    public ResponseEntity<AuthResponse> registerTeacher(@Valid @RequestBody RegisterTeacherRequest req) {
+        return ResponseEntity.ok(authService.registerTeacher(req));
+    }
+
     @GetMapping("/api/auth/me")
     public UserSummaryDto me(@AuthenticationPrincipal UserPrincipal principal) {
         return authService.getMe(principal.getId());

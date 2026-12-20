@@ -311,6 +311,7 @@ CAMPUSCARE/
 
 | Document | Purpose |
 | :--- | :--- |
+| **[PROJECT_REPORT.md](PROJECT_REPORT.md)** | Full project reference report, tricky challenges solved & viva Q&amp;A |
 | **[INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md)** | Step-by-step local setup & beginner troubleshooting |
 | **[ER_DIAGRAM.md](ER_DIAGRAM.md)** | Full Mermaid ER diagram & table-by-table relationships |
 | **[API_DOCUMENTATION.md](API_DOCUMENTATION.md)** | Complete REST endpoint reference by role |

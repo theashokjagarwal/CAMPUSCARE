@@ -17,7 +17,7 @@
       <div class="my-5">
         <div class="cc-eyebrow"><i data-lucide="shield-check"></i><span>Your Voice, Our Priority.</span></div>
         <h2 class="fw-bold mb-3">Welcome to Your Digital Campus Workspace.</h2>
-        <p style="color:rgba(226,232,240,0.85); max-width:430px;">Sign in once and CampusCare directs you to your Student, Teacher, or Admin dashboard using verified Spring Security roles.</p>
+        <p style="color:rgba(226,232,240,0.85); max-width:430px;">Sign in once and CampusCare directs you to your Student, Teacher/Faculty, or Admin dashboard using verified Spring Security roles.</p>
       </div>
       <div class="small text-white-50">Protected by BCrypt &amp; Role-Based JWT Security</div>
     </aside>
@@ -25,7 +25,14 @@
     <main class="cc-auth-main">
       <div class="cc-auth-card">
         <h1 class="h4 fw-bold mb-1">Sign in to CampusCare</h1>
-        <p class="small text-muted mb-4">Use your official <code>@campuscare.edu</code> account.</p>
+        <p class="small text-muted mb-3">Choose your portal or enter your <code>@campuscare.edu</code> account.</p>
+
+        <!-- Role Portal Quick Switcher Tabs -->
+        <div class="cc-tabs mb-3" id="roleTabs">
+          <button type="button" class="cc-tab active" data-role="student"><i data-lucide="graduation-cap" style="width:14px;height:14px;"></i> Student</button>
+          <button type="button" class="cc-tab" data-role="teacher"><i data-lucide="briefcase" style="width:14px;height:14px;"></i> Teacher</button>
+          <button type="button" class="cc-tab" data-role="admin"><i data-lucide="shield" style="width:14px;height:14px;"></i> Admin</button>
+        </div>
 
         <div id="loginAlert" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
 
@@ -52,19 +59,19 @@
             <label class="form-check-label small text-muted" for="rememberMe">Keep me signed in on this device</label>
           </div>
 
-          <button type="submit" class="btn-cc-primary w-100 py-2.5"><i data-lucide="log-in"></i><span>Sign In</span></button>
+          <button type="submit" class="btn-cc-primary w-100 py-2.5"><i data-lucide="log-in"></i><span id="loginBtnText">Sign In</span></button>
         </form>
 
         <div class="cc-demo-box mt-4">
-          <div class="fw-semibold text-dark mb-1">Seeded Test Accounts (Click to Fill)</div>
-          <div class="d-flex flex-wrap gap-2 mt-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-fill="aarav.mehta@campuscare.edu|Student@123">Student</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-fill="dr.sharma@campuscare.edu|Teacher@123">Teacher</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-fill="admin@campuscare.edu|Admin@123">Admin</button>
-          </div>
+          <div class="fw-semibold text-dark mb-1" id="demoHeading">Seeded Student Account (Click to Fill)</div>
+          <div class="d-flex flex-wrap gap-2 mt-2" id="demoButtons"></div>
         </div>
 
-        <p class="text-center small text-muted mt-4 mb-0">New student? <a href="register.html" class="fw-semibold">Create your account</a></p>
+        <div class="d-flex flex-wrap justify-content-center gap-3 small text-muted mt-4">
+          <span>New student? <a href="register.html" class="fw-semibold">Sign up</a></span>
+          <span>·</span>
+          <span>New faculty? <a href="register.html?role=teacher" class="fw-semibold">Add / Register Teacher</a></span>
+        </div>
       </div>
     </main>
   </div>
@@ -76,13 +83,56 @@
   <script src="js/ui.js"></script>
   <script>
     CCUI.bindPasswordToggle('toggleLoginPw', 'loginPassword');
-    document.querySelectorAll('[data-fill]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const [em, pw] = btn.dataset.fill.split('|');
-        document.getElementById('loginEmail').value = em;
-        document.getElementById('loginPassword').value = pw;
+
+    const DEMO_BY_ROLE = {
+      student: {
+        label: 'Seeded Student Accounts (Click to Fill)',
+        btn: 'Sign In as Student',
+        accounts: [
+          { name: 'Aarav Mehta', email: 'aarav.mehta@campuscare.edu', pass: 'Student@123' },
+          { name: 'Priya Iyer',  email: 'priya.iyer@campuscare.edu',  pass: 'Student@123' }
+        ]
+      },
+      teacher: {
+        label: 'Seeded Teacher Accounts (Click to Fill)',
+        btn: 'Sign In as Teacher',
+        accounts: [
+          { name: 'Dr. Sharma (CS)', email: 'dr.sharma@campuscare.edu', pass: 'Teacher@123' },
+          { name: 'Prof. Nair (IT)', email: 'prof.nair@campuscare.edu', pass: 'Teacher@123' },
+          { name: 'Dr. Patel (Lib)', email: 'dr.patel@campuscare.edu',  pass: 'Teacher@123' }
+        ]
+      },
+      admin: {
+        label: 'Seeded Admin Account (Click to Fill)',
+        btn: 'Sign In as Admin',
+        accounts: [
+          { name: 'Dr. Vikram Rao (Admin)', email: 'admin@campuscare.edu', pass: 'Admin@123' }
+        ]
+      }
+    };
+
+    function setRoleTab(role) {
+      document.querySelectorAll('#roleTabs .cc-tab').forEach(t => t.classList.toggle('active', t.dataset.role === role));
+      const cfg = DEMO_BY_ROLE[role] || DEMO_BY_ROLE.student;
+      document.getElementById('demoHeading').textContent = cfg.label;
+      document.getElementById('loginBtnText').textContent = cfg.btn;
+      const box = document.getElementById('demoButtons');
+      box.innerHTML = cfg.accounts.map(a =>
+        `<button type="button" class="btn btn-sm btn-outline-secondary" data-em="${a.email}" data-pw="${a.pass}">${CCUI.escapeHtml(a.name)}</button>`
+      ).join('');
+      box.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('loginEmail').value = btn.dataset.em;
+          document.getElementById('loginPassword').value = btn.dataset.pw;
+        });
       });
+    }
+
+    document.querySelectorAll('#roleTabs .cc-tab').forEach(t => {
+      t.addEventListener('click', () => setRoleTab(t.dataset.role));
     });
+    const initRole = new URLSearchParams(window.location.search).get('role');
+    setRoleTab(['student', 'teacher', 'admin'].includes(initRole) ? initRole : 'student');
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();

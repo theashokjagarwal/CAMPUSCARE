@@ -73,7 +73,7 @@ public class SecurityConfig {
                     "/css/**", "/js/**", "/assets/**", "/components/**", "/favicon.ico"
                 ).permitAll()
                 // Public auth & reference endpoints
-                .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/register-teacher").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                 // Role-protected dashboard & admin endpoints
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")

@@ -1,5 +1,6 @@
 package com.campuscare.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
@@ -9,15 +10,21 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * Serves the sibling ../frontend folder directly from Spring Boot so running
- * `mvn spring-boot:run` starts the full website at http://localhost:8080/
+ * Serves the frontend directory directly from Spring Boot.
+ * Configurable via `FRONTEND_DIR` (defaults to `../frontend` locally, `/app/frontend` in Docker).
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
+    private final String frontendDirPath;
+
+    public WebConfig(@Value("${campuscare.frontend.dir:../frontend}") String frontendDirPath) {
+        this.frontendDirPath = frontendDirPath;
+    }
+
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        Path frontendDir = Paths.get("../frontend").toAbsolutePath().normalize();
+        Path frontendDir = Paths.get(frontendDirPath).toAbsolutePath().normalize();
         String location = frontendDir.toUri().toString();
         if (!location.endsWith("/")) location += "/";
 

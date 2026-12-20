@@ -12,7 +12,10 @@
   <div id="ccAppRoot">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div><h1 class="h4 fw-bold mb-0">User Management</h1><div class="small text-muted">Manage students, teachers, roles &amp; account status.</div></div>
-      <button class="btn-cc-primary" data-bs-toggle="modal" data-bs-target="#addUserModal"><i data-lucide="user-plus"></i><span>Add User</span></button>
+      <div class="d-flex gap-2">
+        <button class="btn-cc-navy" id="quickAddTeacherBtn" type="button"><i data-lucide="briefcase"></i><span>Add Teacher</span></button>
+        <button class="btn-cc-primary" data-bs-toggle="modal" data-bs-target="#addUserModal"><i data-lucide="user-plus"></i><span>Add User</span></button>
+      </div>
     </div>
 
     <div class="cc-card p-3 mb-3 d-flex gap-2 flex-wrap">
@@ -76,6 +79,13 @@
       const depts = await CCAPI.get('/admin/departments');
       document.getElementById('uDept').innerHTML = depts.map(d => `<option value="${d.id}">${CCUI.escapeHtml(d.name)}</option>`).join('');
       refresh();
+      const openAddTeacher = () => {
+        document.getElementById('uRole').value = 'ROLE_TEACHER';
+        document.getElementById('uCode').placeholder = 'EMP-CS-209';
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('addUserModal')).show();
+      };
+      document.getElementById('quickAddTeacherBtn').addEventListener('click', openAddTeacher);
+      if (new URLSearchParams(window.location.search).get('add') === 'teacher') openAddTeacher();
       document.getElementById('roleFilter').addEventListener('change', draw);
       document.getElementById('qInput').addEventListener('input', draw);
       document.getElementById('addUserForm').addEventListener('submit', async e => {
