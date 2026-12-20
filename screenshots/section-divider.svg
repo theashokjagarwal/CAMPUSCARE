@@ -1,0 +1,25 @@
+<svg width="1200" height="14" viewBox="0 0 1200 14" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated divider">
+  <defs>
+    <linearGradient id="lineBase" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#151F40" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#151F40" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#4C91A5" stop-opacity="0.65"/>
+      <stop offset="75%" stop-color="#151F40" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#151F40" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pulseBeam" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4C91A5" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#67C2DC" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#4C91A5" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      .beam { animation: moveBeam 4s ease-in-out infinite; }
+      @keyframes moveBeam {
+        0% { transform: translateX(-260px); }
+        100% { transform: translateX(1200px); }
+      }
+    </style>
+  </defs>
+  <rect x="0" y="6" width="1200" height="2" rx="1" fill="url(#lineBase)"/>
+  <rect class="beam" x="0" y="5" width="260" height="4" rx="2" fill="url(#pulseBeam)"/>
+</svg>

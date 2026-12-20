@@ -1,272 +1,325 @@
 <div align="center">
 
-  <img src="frontend/assets/logo.svg" alt="CampusCare Logo" width="76" height="76" />
+  <!-- Animated Graphical Moving Logo & Hero Banner -->
+  <a href="https://github.com/theashokjagarwal/CAMPUSCARE">
+    <img src="screenshots/campuscare-hero-banner.svg" alt="CampusCare Animated Logo & Banner" width="100%" />
+  </a>
 
-  # CampusCare
-  ### Smart Campus Portal & Grievance Management System
-
-  **Your Voice, Our Priority.**
-
-  A full-stack, role-based university portal that unifies student academics, campus announcements, events, tasks, resources, directory, messaging, and end-to-end grievance management into one secure **Java Spring Boot + MySQL** platform.
+  <br />
 
   <p>
-    <img src="https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21" />
+    <img src="https://img.shields.io/badge/Java-21_LTS-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21" />
     <img src="https://img.shields.io/badge/Spring_Boot-3.3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot" />
-    <img src="https://img.shields.io/badge/Spring_Security-JWT_%2B_BCrypt-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white" alt="Spring Security" />
+    <img src="https://img.shields.io/badge/Spring_Security-JWT_%2B_BCrypt-151F40?style=for-the-badge&logo=springsecurity&logoColor=white" alt="Spring Security" />
     <img src="https://img.shields.io/badge/MySQL-25_Tables-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
     <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap 5" />
-    <img src="https://img.shields.io/badge/Chart.js-4.4-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart.js" />
-    <img src="https://img.shields.io/badge/License-MIT-4C91A5?style=for-the-badge" alt="MIT License" />
+    <img src="https://img.shields.io/badge/Chart.js-4.4-4C91A5?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart.js" />
+    <img src="https://img.shields.io/badge/License-MIT-059669?style=for-the-badge" alt="MIT License" />
   </p>
 
   <p>
-    <a href="#-screenshots">Screenshots</a> •
-    <a href="#-features">Features</a> •
-    <a href="#-architecture">Architecture</a> •
-    <a href="#-quick-start">Quick Start</a> •
-    <a href="#-demo-accounts">Demo Accounts</a> •
-    <a href="#-api-documentation">API Docs</a>
+    <b>
+      <a href="#-live-preview">Preview</a> &nbsp;·&nbsp;
+      <a href="#-three-role-portals">Portals</a> &nbsp;·&nbsp;
+      <a href="#-system-architecture">Architecture</a> &nbsp;·&nbsp;
+      <a href="#-quick-start">Quick Start</a> &nbsp;·&nbsp;
+      <a href="#-demo-accounts">Demo Accounts</a> &nbsp;·&nbsp;
+      <a href="#-documentation">Docs</a>
+    </b>
   </p>
+
+  <sub>A modern, full-stack university campus portal &amp; grievance management platform built for real-world deployment and BCA final-year demonstration.</sub>
 
 </div>
 
----
+<br />
 
-## 📸 Screenshots
+<img src="screenshots/section-divider.svg" alt="" width="100%" />
 
-### Landing Page & Secure Login
+## ✨ At a Glance
+
+| Metric | Details |
+| :---: | :--- |
+| **3 Portals** | Dedicated **Student**, **Teacher / Faculty**, and **Administrator** dashboards sharing one secure backend |
+| **25 Tables** | Fully normalized MySQL InnoDB schema with foreign keys, constraints, indexes & `FULLTEXT` search |
+| **12 Widgets** | Customizable Student dashboard with reorder & hide preferences persisted in MySQL |
+| **9 Statuses** | Trackable grievance lifecycle from `SUBMITTED` through `AWAITING_STUDENT_RESPONSE`, `RESOLVED`, `CLOSED` & `REOPENED` |
+| **Privacy First** | BCrypt hashing, stateless HMAC-SHA256 JWT, UUID file uploads, anonymous masking & local smart triage |
+
+<img src="screenshots/section-divider.svg" alt="" width="100%" />
+
+## 📸 Live Preview
+
+### Public Experience
 <table>
   <tr>
     <td width="50%" align="center">
       <img src="screenshots/landing-page.png" alt="CampusCare Landing Page" />
-      <br /><sub><b>Public Landing Page</b> — Modern navy & teal university portal identity</sub>
+      <br /><sub><b>🏠 Landing Page</b> — Navy &amp; teal SaaS branding, modules &amp; security overview</sub>
     </td>
     <td width="50%" align="center">
       <img src="screenshots/login-page.png" alt="CampusCare Login Page" />
-      <br /><sub><b>Role-Based Sign In</b> — Auto-routes Students, Teachers & Admins via JWT</sub>
+      <br /><sub><b>🔐 Role-Based Login</b> — Split-screen auth that routes automatically by role</sub>
     </td>
   </tr>
 </table>
 
-### Student Portal (12 Interactive Widgets & Smart Complaint Filing)
+### Student Experience
 <table>
   <tr>
     <td width="50%" align="center">
       <img src="screenshots/student-dashboard.png" alt="Student Dashboard" />
-      <br /><sub><b>Student Dashboard</b> — 12 customizable widgets, category tabs & live Chart.js</sub>
+      <br /><sub><b>🎓 Student Dashboard</b> — 12 customizable widgets, category tabs &amp; live Chart.js</sub>
     </td>
     <td width="50%" align="center">
       <img src="screenshots/submit-complaint.png" alt="Submit Complaint with Smart Triage" />
-      <br /><sub><b>Smart Complaint Filing</b> — Local category/priority hints & duplicate detection</sub>
+      <br /><sub><b>✨ Smart Complaint Filing</b> — Local category/priority hints &amp; duplicate alerts</sub>
     </td>
   </tr>
 </table>
 
-### Teacher & Administrator Portals
+### Faculty & Administrator Experience
 <table>
   <tr>
     <td width="50%" align="center">
       <img src="screenshots/teacher-dashboard.png" alt="Teacher Dashboard" />
-      <br /><sub><b>Faculty Dashboard</b> — Scoped assignments, deadlines, events & tasks</sub>
+      <br /><sub><b>👩‍🏫 Faculty Portal</b> — Scoped assignments, deadlines, events &amp; tasks</sub>
     </td>
     <td width="50%" align="center">
       <img src="screenshots/admin-dashboard.png" alt="Admin Dashboard" />
-      <br /><sub><b>Administrator Control Panel</b> — Live KPIs, 4 Chart.js analytics & SLA tracking</sub>
+      <br /><sub><b>🛡️ Admin Control Panel</b> — 8 live KPIs, 4 Chart.js analytics &amp; SLA overview</sub>
     </td>
   </tr>
 </table>
 
----
+<img src="screenshots/section-divider.svg" alt="" width="100%" />
 
-## ✨ Features
+## 🎯 Three Role Portals
 
-### 🎓 Student Portal (`ROLE_STUDENT`)
-- **12 Customizable Dashboard Widgets** (reorder/show/hide persisted directly in MySQL):
-  1. Academic Overview (register no., course, semester, attendance %, subjects, grad year)
-  2. My Academics (enrolled subjects, credits, faculty, progress bars, assignments)
-  3. My Tasks (personal & coursework reminders with full CRUD)
-  4. Events & Calendar (monthly view for exams, deadlines, workshops, holidays, clubs)
-  5. Announcements (searchable & filterable campus notices)
-  6. Resources (study materials, notes, PDFs & links)
-  7. Campus Directory (searchable faculty & staff contact cards)
-  8. Messages & Notifications (live unread badges)
-  9. Campus Support (department help desk & FAQs)
-  10. My Complaints (live counts + Chart.js status donut)
-  11. Academic Profile (completion meter & details)
-  12. Student Services & Balances (optional college-configured dues)
-- **Full Grievance Workflow:** 10 categories, 4 priorities, 9 statuses (`SUBMITTED`, `ASSIGNED`, `UNDER_REVIEW`, `IN_PROGRESS`, `AWAITING_STUDENT_RESPONSE`, `RESOLVED`, `CLOSED`, `REOPENED`, `REJECTED`), file attachments, anonymous reporting with confidentiality safeguards, visual status timeline, reply to info requests, reopen with reason, and 5-star feedback.
-- **Privacy-Safe Smart Triage:** Local keyword-based category suggestion, priority recommendation, and Jaccard duplicate detection — zero confidential student data leaves your server.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🎓 Student</h3>
+      <ul>
+        <li><b>12 Customizable Widgets</b> (saved in MySQL)</li>
+        <li>Academics, subjects, attendance &amp; assignments</li>
+        <li>Tasks CRUD &amp; monthly Events calendar</li>
+        <li>Announcements, resources &amp; directory</li>
+        <li>Messages, notifications &amp; service balances</li>
+        <li>Anonymous complaints, file uploads &amp; timeline</li>
+        <li>Reply, reopen with reason &amp; 5-star feedback</li>
+      </ul>
+    </td>
+    <td width="33%" valign="top">
+      <h3>👩‍🏫 Faculty</h3>
+      <ul>
+        <li>Scoped <b>Assigned</b> &amp; <b>Department</b> queues</li>
+        <li><b>Student Requests</b> &amp; <b>Resolution History</b></li>
+        <li>Status updates &amp; info requests</li>
+        <li><b>Private internal notes</b> (hidden from students)</li>
+        <li>Upload supporting evidence files</li>
+        <li>Forward complaints to authorized depts</li>
+        <li>Integrated tasks, calendar &amp; notices</li>
+      </ul>
+    </td>
+    <td width="33%" valign="top">
+      <h3>🛡️ Administrator</h3>
+      <ul>
+        <li><b>8 Live KPIs</b> &amp; <b>4 Chart.js charts</b></li>
+        <li>Student, teacher &amp; role CRUD management</li>
+        <li>Assign departments/teachers &amp; override priority</li>
+        <li>Manual &amp; scheduled SLA auto-escalation</li>
+        <li>Manage departments, categories &amp; SLAs</li>
+        <li>Publish notices, events, resources &amp; balances</li>
+        <li><b>CSV &amp; PDF exports</b>, audit logs &amp; settings</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-### 👩‍🏫 Teacher / Faculty Portal (`ROLE_TEACHER`)
-- Scoped **Assigned** and **Department** complaint queues
-- **Student Requests** and **Resolution History** tabs
-- Post public updates, **private internal notes** (hidden from students), request additional info, upload supporting documents, and forward complaints to authorized departments
-- Integrated tasks, calendar, announcements, resources, directory, and messaging
+<img src="screenshots/section-divider.svg" alt="" width="100%" />
 
-### 🛡️ Administrator Control Panel (`ROLE_ADMIN`)
-- Live system KPIs: Students, Teachers, Departments, Total/Pending/In-Progress/Resolved/Overdue Complaints
-- **4 Live Chart.js Visualizations:** Category distribution, priority breakdown, monthly trends, and department performance
-- **User Management:** Add/edit students, teachers & admins, assign roles, activate/deactivate accounts
-- **Complaint Console:** Search/filter, assign department & teacher, override priority, manually escalate overdue cases, audit-logged anonymous complaint access
-- **Campus Management:** Departments, categories & SLA defaults, announcements, events, resources, service balances
-- **Real Exports:** Download **CSV** and formatted **PDF** reports (powered by OpenPDF)
-- **Governance:** Security audit log viewer & MySQL-backed system settings
-
-### 🔒 Security Highlights
-- **BCrypt** (cost 10) password hashing with `@JsonIgnore` on `passwordHash`
-- **Stateless HMAC-SHA256 JWT** authentication with role-based access control (`@EnableMethodSecurity`)
-- **SQL Injection Defense:** Parameterized Spring Data JPA / Hibernate queries
-- **XSS Defense:** Strict output escaping (`CCUI.escapeHtml`) across all rendered UI views
-- **Secure File Uploads:** Extension/MIME/size validation, UUID filenames, path-traversal protection stored outside web root
-- **Scheduled SLA Auto-Escalation:** Background task flags overdue complaints automatically
-- **Anonymous Protection:** Masks student identity from unauthorized viewers while logging authorized admin access in `audit_logs`
-
----
-
-## 🏗️ Architecture
+## 🏗️ System Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Client["Frontend (HTML5 / Bootstrap 5 / Chart.js / Lucide)"]
-        S["Student Portal"]
-        T["Teacher Portal"]
-        A["Admin Portal"]
+    subgraph Client["Frontend  ·  HTML5 / Bootstrap 5 / Chart.js / Lucide"]
+        S["🎓 Student Portal"]
+        T["👩‍🏫 Faculty Portal"]
+        A["🛡️ Admin Console"]
     end
 
-    subgraph Backend["Spring Boot 3.3.5 (Java 21)"]
-        SEC["security/\n(JWT + BCrypt + RBAC)"]
-        CTRL["controller/\n(REST APIs)"]
-        SVC["service/\n(Business Logic & SLA)"]
-        UTIL["util/\n(Smart Triage & File Safety)"]
-        REPO["repository/\n(Spring Data JPA)"]
+    subgraph Backend["Backend  ·  Java 21 + Spring Boot 3.3.5"]
+        SEC["security/\nJWT + BCrypt + RBAC"]
+        CTRL["controller/\n5 REST Controllers"]
+        SVC["service/\nBusiness Logic & SLA"]
+        UTIL["util/\nSmart Triage & File Safety"]
+        REPO["repository/\n25 JPA Repositories"]
     end
 
     subgraph Storage["Persistence"]
-        DB[("MySQL: campuscare\n(25 Normalized Tables)")]
-        FS["Protected Upload Store"]
+        DB[("MySQL: campuscare\n25 Normalized Tables")]
+        FS["Protected Uploads\n(UUID Filenames)"]
     end
 
     Client -->|"REST JSON + Bearer JWT"| SEC
-    SEC --> CTRL
-    CTRL --> SVC
+    SEC --> CTRL --> SVC --> REPO --> DB
     SVC --> UTIL
-    SVC --> REPO
-    REPO --> DB
     SVC --> FS
 ```
 
----
+### 🔄 Grievance Resolution Lifecycle
 
-## 🗄️ Database Schema
+```mermaid
+flowchart LR
+    Sub["SUBMITTED"] --> Asg["ASSIGNED"]
+    Asg --> Rev["UNDER REVIEW"]
+    Rev --> Prog["IN PROGRESS"]
+    Prog --> Wait["AWAITING STUDENT RESPONSE"]
+    Wait --> Prog
+    Prog --> Res["RESOLVED"]
+    Res --> Cls["CLOSED"]
+    Res --> Reo["REOPENED"]
+    Reo --> Prog
+    Rev --> Rej["REJECTED"]
+```
 
-CampusCare uses **25 normalized MySQL tables** (23 core + 2 supporting):
-`roles`, `departments`, `users`, `courses`, `student_profiles`, `faculty_profiles`, `subjects`, `enrollments`, `assignments`, `tasks`, `announcements`, `events`, `resources`, `service_balances`, `complaint_categories`, `complaints`, `complaint_assignments`, `complaint_history`, `complaint_attachments`, `feedback`, `messages`, `notifications`, `audit_logs`, `dashboard_preferences`, `system_settings`.
-
-👉 See **[ER_DIAGRAM.md](ER_DIAGRAM.md)** for the full visual ER diagram and table relationship guide.
-
----
+<img src="screenshots/section-divider.svg" alt="" width="100%" />
 
 ## 🚀 Quick Start
-
-### Prerequisites
-- **Java 21** (OpenJDK)
-- **Apache Maven 3.8+**
-- **MySQL 8.0+** (or MySQL Workbench)
 
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com/theashokjagarwal/CAMPUSCARE.git
-cd CampusCare
+cd CAMPUSCARE
 ```
 
-### 2. Create & Seed the MySQL Database
+### 2. Import the MySQL Database
 ```bash
 mysql -u root -p < database/schema.sql
 mysql -u root -p < database/sample_data.sql
 ```
-*(Or execute both scripts in **MySQL Workbench** — `schema.sql` first, then `sample_data.sql`.)*
+> <sub>Prefer a GUI? Open both scripts in **MySQL Workbench** and click ⚡ Execute — `schema.sql` first, then `sample_data.sql`.</sub>
 
-### 3. Configure Environment & Run Spring Boot
+### 3. Set Environment Variables & Run Spring Boot
 ```bash
 export DB_USERNAME=root
-export DB_PASSWORD=your_mysql_password   # Leave empty if root has no password locally
+export DB_PASSWORD=your_mysql_password   # leave blank if local root has no password
 export JWT_SECRET=replace-with-a-strong-secret-at-least-32-characters
 
 cd backend
 mvn spring-boot:run
 ```
 
-### 4. Open CampusCare
-Visit **http://localhost:8080/** — Spring Boot serves both the REST APIs and the complete frontend seamlessly!
+### 4. Open in Your Browser
+Visit **http://localhost:8080/** — Spring Boot serves **both** the REST APIs and the complete frontend on the same origin!
 
-For detailed setup & troubleshooting, see **[INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md)**.
-
----
+<img src="screenshots/section-divider.svg" alt="" width="100%" />
 
 ## 🔑 Demo Accounts
 
-| Role | Email | Password | Dashboard |
-|---|---|---|---|
-| **Student** | `aarav.mehta@campuscare.edu` | `Student@123` | `/student/dashboard.html` |
-| **Teacher** | `dr.sharma@campuscare.edu` | `Teacher@123` | `/teacher/dashboard.html` |
-| **Admin** | `admin@campuscare.edu` | `Admin@123` | `/admin/dashboard.html` |
+| Role | Email | Password | Portal Route |
+| :--- | :--- | :--- | :--- |
+| 🎓 **Student** | `aarav.mehta@campuscare.edu` | `Student@123` | `/student/dashboard.html` |
+| 👩‍🏫 **Teacher** | `dr.sharma@campuscare.edu` | `Teacher@123` | `/teacher/dashboard.html` |
+| 🛡️ **Admin** | `admin@campuscare.edu` | `Admin@123` | `/admin/dashboard.html` |
 
-*(Change or remove demo accounts before any production deployment.)*
+> <sub>All passwords are stored as cost-10 **BCrypt** hashes in MySQL (`@JsonIgnore` prevents them from ever leaving the backend). Change or remove seeded accounts before any production deployment.</sub>
 
----
+<img src="screenshots/section-divider.svg" alt="" width="100%" />
 
-## 📡 API Documentation
+## 🔒 Security & Smart Features
 
-- Full endpoint reference: **[API_DOCUMENTATION.md](API_DOCUMENTATION.md)**
-- Postman collection: **[CampusCare-Postman-Collection.json](CampusCare-Postman-Collection.json)**
+- **BCrypt + Stateless HMAC-SHA256 JWT** with role-based endpoint guards (`@EnableMethodSecurity`)
+- **SQL Injection & XSS Protection** via parameterized JPA queries and strict DOM escaping (`CCUI.escapeHtml`)
+- **Safe File Uploads** validated by extension, MIME type, size limit, UUID renaming & path-traversal checks
+- **Privacy-Safe Smart Triage** runs 100% locally in Java (`SmartTriageUtil.java`) — category hints, priority recommendations & Jaccard duplicate detection with zero external AI calls
+- **Scheduled Auto-Escalation** flags SLA-overdue complaints automatically and logs events in `audit_logs`
 
----
+<details>
+<summary><b>🗄️ View All 25 Database Tables</b></summary>
 
-## 📂 Project Structure
+<br />
+
+- **Identity & Access:** `roles`, `departments`, `users`, `student_profiles`, `faculty_profiles`
+- **Academics & Campus:** `courses`, `subjects`, `enrollments`, `assignments`, `tasks`, `announcements`, `events`, `resources`, `service_balances`
+- **Grievance Core:** `complaint_categories`, `complaints`, `complaint_assignments`, `complaint_history`, `complaint_attachments`, `feedback`
+- **Comms & Governance:** `messages`, `notifications`, `audit_logs`, `dashboard_preferences`, `system_settings`
+
+Full diagram & relationships: **[ER_DIAGRAM.md](ER_DIAGRAM.md)**
+</details>
+
+<details>
+<summary><b>📂 View Complete Project Structure</b></summary>
+
+<br />
 
 ```text
-CampusCare/
+CAMPUSCARE/
 ├── backend/                     # Java 21 + Spring Boot 3.3.5 REST API
 │   ├── pom.xml
 │   └── src/main/
 │       ├── java/com/campuscare/
 │       │   ├── config/          # SecurityConfig, WebConfig
 │       │   ├── controller/      # 5 REST controllers
-│       │   ├── dto/             # Validated request/response DTO records
-│       │   ├── entity/          # 25 JPA entities matching MySQL 1:1
-│       │   ├── exception/       # Global JSON error handling
+│       │   ├── dto/             # Validated DTO records
+│       │   ├── entity/          # 25 JPA entities (1:1 with MySQL)
+│       │   ├── exception/       # Global JSON error handler
 │       │   ├── repository/      # 25 Spring Data JPA repositories
-│       │   ├── security/        # Pure-Java HMAC JWT + UserDetailsService
-│       │   ├── service/         # Auth, Complaint, Campus, Admin, Audit, Notification
+│       │   ├── security/        # Pure-Java HMAC JWT + RBAC filter
+│       │   ├── service/         # Auth, Complaint, Campus, Admin, Audit, Notify
 │       │   └── util/            # SmartTriageUtil, FileValidationUtil
 │       └── resources/
 │           └── application.properties
-├── frontend/                    # Responsive Navy & Teal UI (Bootstrap 5, Chart.js, Lucide)
-│   ├── index.html               # Landing page
-│   ├── login.html               # Shared login
-│   ├── register.html            # Student registration
-│   ├── assets/logo.svg          # CampusCare logo
-│   ├── components/              # Reusable sidebar/topbar/search & campus page modules
-│   ├── css/                     # Design system & widget styles
+├── frontend/                    # Navy & Teal SaaS UI (Bootstrap 5, Chart.js, Lucide)
+│   ├── index.html · login.html · register.html
+│   ├── assets/logo.svg
+│   ├── components/              # app-shell.js, campus-pages.js
+│   ├── css/                     # campuscare.css, widgets.css
 │   ├── js/                      # config.js, api.js, ui.js
-│   ├── student/                 # 12-widget dashboard, complaints, timeline, campus hub
-│   ├── teacher/                 # Faculty dashboard, assigned/dept queues, details
-│   └── admin/                   # Analytics, users, complaints, reports (CSV/PDF), audits
+│   ├── student/ · teacher/ · admin/
 ├── database/
 │   ├── schema.sql               # 25-table normalized MySQL schema
-│   └── sample_data.sql          # Realistic BCrypt-seeded dataset
+│   └── sample_data.sql          # Realistic BCrypt-seeded sample dataset
 ├── documentation/
-│   └── database_design.md       # Beginner-friendly DB normalization guide
-├── screenshots/                 # Desktop portal screenshots
-├── API_DOCUMENTATION.md
-├── ER_DIAGRAM.md
-├── INSTALLATION_GUIDE.md
+│   └── database_design.md
+├── screenshots/                 # Animated SVG banners + 6 desktop screenshots
+├── API_DOCUMENTATION.md · ER_DIAGRAM.md · INSTALLATION_GUIDE.md
 ├── CampusCare-Postman-Collection.json
 └── LICENSE
 ```
+</details>
 
----
+<details>
+<summary><b>🧰 Full Technology Stack</b></summary>
 
-## 📄 License
+<br />
 
-This project is licensed under the [MIT License](LICENSE). Built as a **BCA Final-Year Full-Stack Java Project**.
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | HTML5, CSS3, JavaScript (ES6+), Bootstrap 5.3, Chart.js 4.4, Lucide Icons, Inter Font |
+| **Backend** | Java 21, Spring Boot 3.3.5, Spring Web, Spring Data JPA, Hibernate, Bean Validation |
+| **Security** | Spring Security 6, BCrypt (cost 10), Stateless HMAC-SHA256 JWT, RBAC |
+| **Reports** | CSV export & formatted PDF generation via OpenPDF 2.0.3 |
+| **Database** | MySQL 8+/9+/26+ (InnoDB, `utf8mb4`), MySQL Workbench |
+| **Tooling** | Maven, Git, GitHub, Postman, IntelliJ IDEA |
+</details>
+
+<img src="screenshots/section-divider.svg" alt="" width="100%" />
+
+## 📚 Documentation
+
+| Document | Purpose |
+| :--- | :--- |
+| **[INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md)** | Step-by-step local setup & beginner troubleshooting |
+| **[ER_DIAGRAM.md](ER_DIAGRAM.md)** | Full Mermaid ER diagram & table-by-table relationships |
+| **[API_DOCUMENTATION.md](API_DOCUMENTATION.md)** | Complete REST endpoint reference by role |
+| **[database_design.md](documentation/database_design.md)** | Plain-English database normalization guide |
+| **[CampusCare-Postman-Collection.json](CampusCare-Postman-Collection.json)** | Ready-to-import Postman API test collection |
+| **[LICENSE](LICENSE)** | MIT License |
+
+<br />
+
+<div align="center">
+  <img src="screenshots/campuscare-footer.svg" alt="CampusCare Animated Footer" width="100%" />
+</div>
