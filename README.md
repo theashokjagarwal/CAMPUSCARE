@@ -87,7 +87,17 @@
     </td>
     <td width="50%" align="center">
       <img src="screenshots/admin-dashboard.png" alt="Admin Dashboard" />
-      <br /><sub><b>🛡️ Admin Control Panel</b> — 8 live KPIs, 4 Chart.js analytics &amp; SLA overview</sub>
+      <br /><sub><b>🛡️ Admin Control Panel</b> — 8 live KPIs, 4 Chart.js analytics &amp; Add Teacher shortcut</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/register-teacher.png" alt="Teacher Registration" />
+      <br /><sub><b>📝 Teacher / Faculty Registration</b> — Employee ID, designation &amp; access code check</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/admin-users-add-teacher.png" alt="Admin Add Teacher Modal" />
+      <br /><sub><b>➕ Admin Add Teacher</b> — User Management modal pre-selected to Teacher</sub>
     </td>
   </tr>
 </table>
